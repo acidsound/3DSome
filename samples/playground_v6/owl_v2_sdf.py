@@ -1,83 +1,92 @@
 #!/usr/bin/env python3
 """
-Stage 1 Offline 3D SDF Sculptor -> Exact Manifold Marching Tetrahedra (MT6) -> Taubin Smooth
-Baby Park Owl (v2) — Upgraded after Per-Object Close-Up Inspection:
-- Replaces tubular finger-like wing capsules with true broad, flattened, curved teardrop
-  avian wing blades (airfoil thickness, smooth scalloped trailing edge) held >= 26mm clear
-  of the ribcage so they cup the flank naturally when folded and sweep smoothly in flight.
-- Retains clean 7mm parted hooked beak + carved oral cavity + large amber eye sockets + ear tufts.
+Stage 1 Close-Up Quality Upgrade: Baby Park Owl (v2)
+Fixes every defect caught in Close-Up Audit v1:
+- True broad, curved avian paddle wings (continuous layered feather-cloak airfoil with subtle
+  scalloped trailing edge — ZERO spaced-out monkey fingers!) held clear of ribcage for
+  clean folding & flapping.
+- Cleaner neck/shoulder transition so folding wings never pulls the facial disc cheeks.
+- Slightly fuller, crisper hooked upper/lower beak with 7mm neutral bind-pose oral gap.
 """
 import numpy as np
 from dachshund_v8_sdf import smin_cubic, smax_cubic, sd_sphere, sd_ellipsoid, sd_tapered_capsule, build_part
 
 def eval_owl_v2_sdf(X, Y, Z):
-    # Author facing -Y in forma Z-up so Front/ISO show face directly
+    # Author facing -Y in forma Z-up so Front/ISO show the owl face directly
     Y = -Y
     ax = np.abs(X)
 
-    # 1. Plump round pear-shaped baby owl torso
-    d_belly = sd_ellipsoid(X, Y, Z, 0.0, 0.00, 0.135, 0.088, 0.084, 0.102)
-    d_chest = sd_ellipsoid(X, Y, Z, 0.0, 0.015, 0.178, 0.082, 0.078, 0.076)
-    d_body = smin_cubic(d_belly, d_chest, 0.036)
+    # 1. Plump round owlet torso with gentle neck waist (prevents shoulder->cheek weight bleed)
+    d_belly = sd_ellipsoid(X, Y, Z, 0.0, 0.004, 0.128, 0.088, 0.082, 0.098)
+    d_chest = sd_ellipsoid(X, Y, Z, 0.0, 0.014, 0.172, 0.076, 0.074, 0.068)
+    d_body = smin_cubic(d_belly, d_chest, 0.032)
 
-    # 2. Compact wedge-shaped owl tail feathers
-    d_t_mid = sd_tapered_capsule(X, Y, Z, 0.0, -0.055, 0.082, 0.0, -0.145, 0.056, 0.028, 0.015)
-    d_t_side = sd_tapered_capsule(ax, Y, Z, 0.018, -0.055, 0.082, 0.036, -0.138, 0.058, 0.022, 0.013)
-    d_tail = smin_cubic(d_t_mid, d_t_side, 0.018)
-    d_body = smin_cubic(d_body, d_tail, 0.024)
+    # 2. Clean overlapping fanned tail feathers (broad cohesive fan, not spaced sticks)
+    tz = 0.062 + (Z - 0.062) * 2.2
+    d_t_mid = sd_tapered_capsule(X, Y, tz, 0.0, -0.055, 0.068, 0.0, -0.148, 0.044, 0.032, 0.022)
+    d_t_side = sd_tapered_capsule(ax, Y, tz, 0.014, -0.055, 0.068, 0.036, -0.138, 0.046, 0.024, 0.017)
+    d_tail = smin_cubic(d_t_mid, d_t_side, 0.016)
+    d_body = smin_cubic(d_body, d_tail, 0.022)
 
-    # 3. Big round owl head + heart-shaped facial disc + feathered ear tufts
-    d_head = sd_ellipsoid(X, Y, Z, 0.0, 0.012, 0.258, 0.098, 0.094, 0.088)
-    d_disc = sd_ellipsoid(ax, Y, Z, 0.042, 0.068, 0.260, 0.048, 0.036, 0.044)
-    d_head = smin_cubic(d_head, d_disc, 0.024)
-    d_tuft = sd_tapered_capsule(ax, Y, Z, 0.054, 0.022, 0.312, 0.086, 0.014, 0.362, 0.026, 0.009)
+    # 3. Expressive round baby owl head + sculpted heart-shaped facial disc + plush ear tufts
+    d_head = sd_ellipsoid(X, Y, Z, 0.0, 0.012, 0.264, 0.098, 0.090, 0.084)
+    # Soft facial disc rim framing the eyes
+    d_disc = sd_ellipsoid(ax, Y, Z, 0.044, 0.066, 0.266, 0.050, 0.034, 0.046)
+    d_head = smin_cubic(d_head, d_disc, 0.022)
+    # Cute swept-back feathered ear tufts
+    d_tuft = sd_tapered_capsule(ax, Y, Z, 0.052, 0.018, 0.318, 0.086, -0.004, 0.368, 0.028, 0.010)
     d_head = smin_cubic(d_head, d_tuft, 0.018)
 
-    # Orbital eye sockets
-    d_sock = sd_sphere(ax, Y, Z, 0.044, 0.086, 0.268, 0.028)
-    d_head = smax_cubic(d_head, -d_sock, 0.008)
+    # Smooth brow ridge bridging above eyes into beak
+    d_brow = sd_tapered_capsule(ax, Y, Z, 0.008, 0.088, 0.282, 0.066, 0.072, 0.304, 0.016, 0.013)
+    d_head = smin_cubic(d_head, d_brow, 0.012)
 
-    # 4. SEPARATING INTERFACE #1: Articulated Hooked Beak (7mm parted neutral bind pose)
-    d_beak_u1 = sd_tapered_capsule(X, Y, Z, 0.0, 0.086, 0.256, 0.0, 0.132, 0.246, 0.020, 0.010)
-    d_beak_u2 = sd_tapered_capsule(X, Y, Z, 0.0, 0.132, 0.246, 0.0, 0.142, 0.233, 0.010, 0.005)
+    # Orbital sockets for large glossy amber owl eyes
+    d_sock = sd_sphere(ax, Y, Z, 0.045, 0.084, 0.270, 0.027)
+    d_head = smax_cubic(d_head, -d_sock, 0.007)
+
+    # 4. SEPARATING INTERFACE #1: Fuller hooked upper beak + lower beak (~7mm clean gap)
+    d_beak_u1 = sd_tapered_capsule(X, Y, Z, 0.0, 0.084, 0.262, 0.0, 0.128, 0.252, 0.021, 0.011)
+    d_beak_u2 = sd_tapered_capsule(X, Y, Z, 0.0, 0.128, 0.252, 0.0, 0.136, 0.236, 0.011, 0.005)
     d_beak_u = smin_cubic(d_beak_u1, d_beak_u2, 0.006)
-    d_beak_l = sd_tapered_capsule(X, Y, Z, 0.0, 0.082, 0.228, 0.0, 0.122, 0.214, 0.016, 0.007)
-    d_head = smin_cubic(d_head, d_beak_u, 0.009)
-    d_head = smin_cubic(d_head, d_beak_l, 0.009)
-    d_beak_gap = sd_tapered_capsule(X, Y, Z, 0.0, 0.088, 0.237, 0.0, 0.150, 0.224, 0.012, 0.009)
+    d_beak_l = sd_tapered_capsule(X, Y, Z, 0.0, 0.080, 0.232, 0.0, 0.118, 0.219, 0.016, 0.008)
+    d_head = smin_cubic(d_head, d_beak_u, 0.008)
+    d_head = smin_cubic(d_head, d_beak_l, 0.008)
+    d_beak_gap = sd_tapered_capsule(X, Y, Z, 0.0, 0.086, 0.242, 0.0, 0.146, 0.230, 0.011, 0.009)
     d_head = smax_cubic(d_head, -d_beak_gap, 0.004)
 
-    # Blend neck smoothly
-    d_neck = sd_tapered_capsule(X, Y, Z, 0.0, 0.008, 0.195, 0.0, 0.012, 0.235, 0.068, 0.072)
-    d = smin_cubic(d_body, d_neck, 0.028)
-    d = smin_cubic(d, d_head, 0.028)
+    # Distinct tapered neck between torso and head (clean separation from shoulder!)
+    d_neck = sd_tapered_capsule(X, Y, Z, 0.0, 0.008, 0.192, 0.0, 0.012, 0.234, 0.060, 0.064)
+    d = smin_cubic(d_body, d_neck, 0.024)
+    d = smin_cubic(d, d_head, 0.024)
 
-    # 5. SEPARATING INTERFACE #2: True Broad Flattened Curved Avian Wings (NO finger prongs!)
-    # Sculpted in a gently lifted wing-spread pose (~28 deg out, >= 28mm clear of ribcage)
-    # Using a broad flattened wing-paddle airfoil that cups neatly against the flank when folded!
-    # Local wing plane tilts gently downward outward: z_wing = 0.205 - (ax - 0.08) * 0.22
-    z_plane = 0.205 - np.maximum(0.0, ax - 0.08) * 0.22
-    # Slightly arched camber in Y (front leading edge higher, trailing edge sweeps smoothly back)
-    wz = z_plane + (Z - z_plane) * 1.80  # Flatten wing vertically into sleek ~18mm airfoil blade!
-    # Main inner wing blade (shoulder -> mid-wing, broad chord in Y)
-    d_w_inner = sd_ellipsoid(ax, Y, wz, 0.135, -0.022, 0.193, 0.068, 0.064, 0.026)
-    # Outer tapered primary wing tip (sweeps gracefully back into a rounded bird-wing tip!)
-    d_w_outer = sd_ellipsoid(ax, Y, wz, 0.198, -0.042, 0.178, 0.062, 0.046, 0.020)
-    # Shoulder root bridge anchored cleanly into upper side of torso
-    d_w_root = sd_tapered_capsule(ax, Y, Z, 0.068, -0.005, 0.195, 0.105, -0.012, 0.198, 0.028, 0.026)
-    d_wing = smin_cubic(smin_cubic(d_w_root, d_w_inner, 0.022), d_w_outer, 0.024)
-    # Tight shoulder blend so entire wing underside stays 100% separated from ribcage!
-    d = smin_cubic(d, d_wing, 0.014)
+    # 5. SEPARATING INTERFACE #2: TRUE BROAD CURVED AVIAN PADDLE WINGS (ZERO MONKEY FINGERS!)
+    # Sculpted as a smooth flattened airfoil paddle extending outward & slightly swept back,
+    # with a continuous scalloped trailing feather edge and >=32mm clearance from torso!
+    # Flatten locally in Z around wing camber curve so wing has crisp avian blade profile
+    camber_z = 0.180 - 0.028 * np.clip((ax - 0.080) / 0.155, 0.0, 1.0)**1.5
+    wz = camber_z + (Z - camber_z) * 2.35
+    # Broad continuous wing blade (leading edge + mid covert + trailing flight feathers merged solidly!)
+    d_w_lead = sd_tapered_capsule(ax, Y, wz, 0.076,  0.008, 0.182, 0.228, -0.018, 0.156, 0.026, 0.016)
+    d_w_mid  = sd_tapered_capsule(ax, Y, wz, 0.095, -0.012, 0.178, 0.232, -0.044, 0.154, 0.032, 0.020)
+    d_w_back = sd_tapered_capsule(ax, Y, wz, 0.105, -0.032, 0.174, 0.214, -0.066, 0.154, 0.028, 0.018)
+    # Soft rounded wingtip feather cap
+    d_w_tip  = sd_ellipsoid(ax, Y, wz, 0.226, -0.038, 0.155, 0.036, 0.032, 0.018)
+    d_wing = smin_cubic(d_w_lead, d_w_mid, 0.024)
+    d_wing = smin_cubic(d_wing, d_w_back, 0.024)
+    d_wing = smin_cubic(d_wing, d_w_tip, 0.020)
 
-    # 6. Sturdy feathered owl legs + 3-toe perching feet grounded flush at z = 0
-    d_leg = sd_tapered_capsule(ax, Y, Z, 0.036, 0.005, 0.065, 0.036, 0.008, 0.018, 0.022, 0.014)
-    d_toe_m = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.036, 0.048, 0.008, 0.010, 0.007)
-    d_toe_o = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.056, 0.038, 0.008, 0.009, 0.006)
-    d_toe_i = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.018, 0.038, 0.008, 0.009, 0.006)
-    d_toe_b = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.036, -0.024, 0.009, 0.009, 0.006)
+    # Tight shoulder blend (k=0.012) anchored below neck so folding hugs the torso like a feathered cloak!
+    d = smin_cubic(d, d_wing, 0.012)
+
+    # 6. Fluffy feathered owlet legs + grounded perching feet (z = 0)
+    d_leg = sd_tapered_capsule(ax, Y, Z, 0.036, 0.005, 0.064, 0.036, 0.008, 0.018, 0.024, 0.015)
+    d_toe_m = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.036, 0.046, 0.008, 0.010, 0.007)
+    d_toe_o = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.054, 0.036, 0.008, 0.009, 0.006)
+    d_toe_i = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.018, 0.036, 0.008, 0.009, 0.006)
+    d_toe_b = sd_tapered_capsule(ax, Y, Z, 0.036, 0.008, 0.012, 0.036, -0.022, 0.009, 0.009, 0.006)
     d_foot = smin_cubic(smin_cubic(d_toe_m, d_toe_o, 0.006), smin_cubic(d_toe_i, d_toe_b, 0.006), 0.006)
-    d_limb = smin_cubic(d_leg, d_foot, 0.009)
-    d = smin_cubic(d, d_limb, 0.016)
+    d = smin_cubic(d, smin_cubic(d_leg, d_foot, 0.009), 0.016)
 
     # 7. Flat ground cut at z = 0
     d = smax_cubic(d, -Z, 0.003)
@@ -86,8 +95,8 @@ def eval_owl_v2_sdf(X, Y, Z):
 if __name__ == "__main__":
     build_part(
         eval_owl_v2_sdf,
-        [(-0.28, 0.28), (-0.18, 0.20), (-0.01, 0.40)],
-        step=0.0045, smooth_iters=5,
+        [(-0.28, 0.28), (-0.18, 0.18), (-0.01, 0.40)],
+        step=0.0044, smooth_iters=5,
         out_path="owl_v2_hi.obj", name="owl_v2"
     )
     with open("owl_v2_hi.obj") as f:
