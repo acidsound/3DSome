@@ -1,0 +1,23 @@
+# Tier B Midground Prop: Sandpit Timber Curb (sandpit_curb.glb)
+# World units: meters, Z-up, grounded flush at z = 0.0
+# Encloses slide_v4 footprint: 5.2m (X) x 7.0m (Y), centered at (0, 0, 0)
+
+_log_x = box(5.10, 0.16, 0.16) | bevel("all", 0.018, segs=2) | align_z0(0.0)
+_log_y = box(0.16, 6.84, 0.16) | bevel("all", 0.018, segs=2) | align_z0(0.0)
+_cpost = box(0.22, 0.22, 0.23) | bevel("all", 0.020, segs=2) | align_z0(0.0)
+_mpost = box(0.20, 0.20, 0.21) | bevel("all", 0.016, segs=2) | align_z0(0.0)
+
+sandpit_curb = (
+    _log_x | move(0, 3.42, 0)
+    | add(_log_x, at=(0, -3.42, 0))
+    | add(_log_y, at=(-2.52, 0, 0))
+    | add(_log_y, at=(2.52, 0, 0))
+    | add(_cpost, at=(-2.52, 3.42, 0))
+    | add(_cpost, at=(2.52, 3.42, 0))
+    | add(_cpost, at=(-2.52, -3.42, 0))
+    | add(_cpost, at=(2.52, -3.42, 0))
+    | add(_mpost, at=(-2.52, 0, 0))
+    | add(_mpost, at=(2.52, 0, 0))
+    | unwrap(angle=45, margin=0.01)
+    | smooth(angle=35, weighted=true)
+)

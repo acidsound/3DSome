@@ -1,0 +1,48 @@
+# Tier B Midground Prop: Park Bench (park_bench.glb)
+# World units: meters, Z-up, grounded flush at z = 0.0
+# Dimensions: 1.50m wide (X) x 0.58m deep (Y) x 0.82m tall (Z)
+
+_foot = box(0.06, 0.52, 0.035) | bevel("top_rim", 0.006, segs=1) | align_z0(0.0)
+_leg = box(0.05, 0.05, 0.41) | bevel("vertical", 0.006, segs=1) | align_z0(0.015)
+_rail = box(0.055, 0.50, 0.045) | bevel("all", 0.006, segs=1) | align_z0(0.39)
+_bpost = box(0.045, 0.045, 0.44) | bevel("all", 0.006, segs=1) | rotate(-14, 0, 0)
+# Tie-bars directly intersect left & right legs and seat rails for components=1
+_tie_f = box(1.26, 0.04, 0.04) | bevel("all", 0.005, segs=1) | align_z0(0.392)
+_tie_b = box(1.26, 0.04, 0.04) | bevel("all", 0.005, segs=1) | align_z0(0.392)
+
+bench_frame = (
+    _foot | move(-0.62, 0, 0)
+    | add(_foot, at=(0.62, 0, 0))
+    | add(_leg, at=(-0.62, -0.20, 0))
+    | add(_leg, at=(-0.62, 0.20, 0))
+    | add(_leg, at=(0.62, -0.20, 0))
+    | add(_leg, at=(0.62, 0.20, 0))
+    | add(_rail, at=(-0.62, 0, 0))
+    | add(_rail, at=(0.62, 0, 0))
+    | add(_bpost, at=(-0.62, 0.24, 0.59))
+    | add(_bpost, at=(0.62, 0.24, 0.59))
+    | add(_tie_f, at=(0, -0.16, 0))
+    | add(_tie_b, at=(0, 0.16, 0))
+    | unwrap(angle=45, margin=0.01)
+    | smooth(angle=35, weighted=true)
+)
+
+# Beveled cedar wood slats sitting cleanly on top of rails (z = 0.436) and in front of backposts
+_seat = box(1.50, 0.12, 0.032) | bevel("all", 0.008, segs=1) | align_z0(0.436)
+_back = box(1.50, 0.032, 0.12) | bevel("all", 0.008, segs=1) | rotate(-14, 0, 0)
+_cleat = box(0.035, 0.42, 0.020) | align_z0(0.436)
+_bcleat = box(0.032, 0.022, 0.34) | rotate(-14, 0, 0)
+
+bench_slats = (
+    _seat | move(0, -0.15, 0)
+    | add(_seat, at=(0, 0.0, 0))
+    | add(_seat, at=(0, 0.15, 0))
+    | add(_back, at=(0, 0.205, 0.585))
+    | add(_back, at=(0, 0.242, 0.735))
+    | add(_cleat, at=(-0.52, 0, 0))
+    | add(_cleat, at=(0.52, 0, 0))
+    | add(_bcleat, at=(-0.52, 0.215, 0.61))
+    | add(_bcleat, at=(0.52, 0.215, 0.61))
+    | unwrap(angle=45, margin=0.01)
+    | smooth(angle=35, weighted=true)
+)

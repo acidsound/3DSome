@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.0",
+  "contract_version": "2.1",
   "project_name": "<asset_or_scene_name>",
   "stage_lock": "stage_0_brief_and_contract",
   "units": "m",
@@ -39,15 +39,27 @@
         "joinery_detail": "collar | bracket | gusset | smooth_blend | none"
       },
       "bevel_radius": 0.01,
+      "articulation_spec": {
+        "expressive_tier": "static | articulated_jaw_or_beak_and_eyes | full_facial",
+        "continuous_joints": ["spine", "neck", "limbs", "tail"],
+        "separating_interfaces": [
+          {
+            "name": "<e.g. jaw_mouth | beak | eyelids | folded_wings | fingers | hatch>",
+            "bind_pose_clearance_m": 0.008,
+            "interior_geometry": "<e.g. carved_oral_cavity_and_tongue | inner_wing_underside | cockpit_recess>",
+            "driving_bone": "<matching joint in rig_spec>"
+          }
+        ]
+      },
       "rig_spec": {
         "required": false,
         "skinning_method": "cor_bonedry | rigid_parent | none",
-        "joints": ["root", "spine", "neck", "head"],
+        "joints": ["root", "spine", "neck", "head", "jaw"],
         "rigid_subparts": ["eye_l", "eye_r"],
         "secondary_motion": ["ears", "tail"]
       },
       "surface_spec": {
-        "material_class": "stylized_fur | painted_wood | coated_metal | matte_plastic | foliage | terrain",
+        "material_class": "stylized_fur | feathers | painted_wood | coated_metal | matte_plastic | foliage | terrain",
         "uv_strategy": "lscm_unwrap | triplanar | vertex_color_plus_micro_shader",
         "micro_surface": "velvet_sheen_and_micro_normal | shell_fur | pbr_maps | none",
         "albedo_srgb_range": [50, 240],
@@ -66,6 +78,7 @@
     "stage_1_watertight_manifold": true,
     "stage_1_max_floating_shells": 0,
     "stage_1_no_double_voxelization": true,
+    "stage_1_articulation_clearances_verified": false,
     "stage_2_clay_4view_approved": false,
     "stage_3_rig_joints_verified": false,
     "stage_4_lookdev_closeup_verified": false,
