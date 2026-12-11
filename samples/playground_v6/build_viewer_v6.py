@@ -1068,10 +1068,13 @@ html = f"""<!DOCTYPE html>
     // Object-space procedural overlapping feather scallop & barring shader (works cleanly without UVs!)
     owlFeatherMat.onBeforeCompile = (sh) => {{
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vOwlPos;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOwlPos = position;');
+        .replace('#include <common>', `#include <common>
+varying vec3 vOwlPos;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+vOwlPos = position;`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vOwlPos;')
+        .replace('#include <common>', `#include <common>
+varying vec3 vOwlPos;`)
         .replace('#include <color_fragment>', `
           #include <color_fragment>
           // Mask out beak and feet so scallops only appear on plumage
@@ -1092,10 +1095,13 @@ html = f"""<!DOCTYPE html>
     }});
     owlEyeMat.onBeforeCompile = (sh) => {{
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vEyeLocal;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 ec = vec3(position.x >= 0.0 ? 0.044 : -0.044, 0.268, 0.082); vEyeLocal = normalize(position - ec);');
+        .replace('#include <common>', `#include <common>
+varying vec3 vEyeLocal;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+vec3 ec = vec3(position.x >= 0.0 ? 0.044 : -0.044, 0.268, 0.082); vEyeLocal = normalize(position - ec);`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vEyeLocal;')
+        .replace('#include <common>', `#include <common>
+varying vec3 vEyeLocal;`)
         .replace('#include <color_fragment>', `
           #include <color_fragment>
           vec3 en = normalize(vEyeLocal);
