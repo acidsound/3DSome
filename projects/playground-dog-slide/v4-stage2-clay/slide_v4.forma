@@ -1,0 +1,172 @@
+# Stage 1->2 Clay Geometry (Cycle 2): Playground Slide Assembly (Z-up, meters)
+# Fixed: roof_assembly gable walls & eave beams embedded cleanly into roof_shell (components=1, 0 floating shells).
+# Refined: ladder handrails follow clean parallel slope with mid-stanchions.
+
+# 1. Footing base shoes (ground_z = 0.0) and 4 corner posts
+_shoe = box(0.20, 0.20, 0.10) | bevel("top_rim", 0.015, segs=2) | align_z0(0.0)
+_post = box(0.11, 0.11, 2.66) | bevel("vertical", 0.012, segs=2) | align_z0(0.04)
+
+_posts_and_shoes = (
+    _shoe | move(-0.56, -0.56, 0)
+    | add(_shoe, at=(0.56, -0.56, 0))
+    | add(_shoe, at=(-0.56, 0.56, 0))
+    | add(_shoe, at=(0.56, 0.56, 0))
+    | add(_post, at=(-0.56, -0.56, 0))
+    | add(_post, at=(0.56, -0.56, 0))
+    | add(_post, at=(-0.56, 0.56, 0))
+    | add(_post, at=(0.56, 0.56, 0))
+)
+
+# 2. Deck perimeter beams, interior joists, and corner gussets (z = 1.34..1.46)
+_beam_x = box(1.24, 0.09, 0.12) | bevel("all", 0.008, segs=1)
+_beam_y = box(0.09, 1.24, 0.12) | bevel("all", 0.008, segs=1)
+_joist = box(0.07, 1.12, 0.10)
+_gusset = box(0.18, 0.18, 0.14) | bevel("bottom_rim", 0.02, segs=2)
+
+_deck_frame = (
+    _beam_x | move(0, -0.56, 1.40)
+    | add(_beam_x, at=(0, 0.56, 1.40))
+    | add(_beam_y, at=(-0.56, 0, 1.40))
+    | add(_beam_y, at=(0.56, 0, 1.40))
+    | add(_joist, at=(-0.18, 0, 1.40))
+    | add(_joist, at=(0.18, 0, 1.40))
+    | add(_gusset, at=(-0.52, -0.52, 1.28))
+    | add(_gusset, at=(0.52, -0.52, 1.28))
+    | add(_gusset, at=(-0.52, 0.52, 1.28))
+    | add(_gusset, at=(0.52, 0.52, 1.28))
+)
+
+# 3. Deck planks seated flush on top of beams (z = 1.45..1.50)
+_plank = box(1.26, 0.155, 0.05) | bevel("top_rim", 0.008, segs=1) | align_z0(1.45)
+_deck_planks = (
+    _plank | move(0, -0.51, 0)
+    | add(_plank, at=(0, -0.34, 0))
+    | add(_plank, at=(0, -0.17, 0))
+    | add(_plank, at=(0, 0.0, 0))
+    | add(_plank, at=(0, 0.17, 0))
+    | add(_plank, at=(0, 0.34, 0))
+    | add(_plank, at=(0, 0.51, 0))
+)
+
+# 4. Left & right safety guardrails + balusters + front safety crossbar
+_side_rail = box(0.07, 1.16, 0.07) | bevel("all", 0.008, segs=1)
+_baluster = box(0.045, 0.045, 0.68) | bevel("vertical", 0.006, segs=1) | align_z0(1.48)
+_front_bar = box(1.16, 0.07, 0.07) | bevel("all", 0.008, segs=1)
+
+_guardrails = (
+    _side_rail | move(-0.56, 0, 2.14)
+    | add(_side_rail, at=(0.56, 0, 2.14))
+    | add(_side_rail, at=(-0.56, 0, 1.66))
+    | add(_side_rail, at=(0.56, 0, 1.66))
+    | add(_front_bar, at=(0, 0.56, 2.14))
+    | add(_baluster, at=(-0.56, -0.36, 0))
+    | add(_baluster, at=(-0.56, -0.18, 0))
+    | add(_baluster, at=(-0.56, 0.0, 0))
+    | add(_baluster, at=(-0.56, 0.18, 0))
+    | add(_baluster, at=(-0.56, 0.36, 0))
+    | add(_baluster, at=(0.56, -0.36, 0))
+    | add(_baluster, at=(0.56, -0.18, 0))
+    | add(_baluster, at=(0.56, 0.0, 0))
+    | add(_baluster, at=(0.56, 0.18, 0))
+    | add(_baluster, at=(0.56, 0.36, 0))
+)
+
+tower_structure = (
+    _posts_and_shoes
+    | add(_deck_frame)
+    | add(_deck_planks)
+    | add(_guardrails)
+    | color(0.76, 0.77, 0.79)
+)
+
+# 5. Gabled roof assembly: gable walls & eave beams embedded cleanly into roof_shell (1 component!)
+_roof_pts = [
+    (-0.84, 2.54),
+    (0.0, 3.24),
+    (0.84, 2.54),
+    (0.84, 2.66),
+    (0.0, 3.36),
+    (-0.84, 2.66)
+]
+_roof_shell = extrude2d(_roof_pts, -0.78, 0.78) | rot(90, 0, 0)
+# Gable wall spans up into roof_shell thickness (z = 2.58 to 3.30) so it fuses cleanly
+_gable_fill = extrude2d([(-0.72, 2.60), (0.72, 2.60), (0.0, 3.29)], -0.05, 0.05) | rot(90, 0, 0)
+_eave_beam = box(0.14, 1.44, 0.14) | bevel("all", 0.008, segs=1)
+
+roof_assembly = (
+    _roof_shell
+    | add(_gable_fill, at=(0, -0.56, 0))
+    | add(_gable_fill, at=(0, 0.56, 0))
+    | add(_eave_beam, at=(-0.56, 0, 2.72))
+    | add(_eave_beam, at=(0.56, 0, 2.72))
+    | color(0.72, 0.73, 0.75)
+)
+
+# 6. Rear ladder assembly (y = -0.54 down to -1.58, z = 1.48 down to 0.0)
+_stringer_2d = [
+    (-1.58, 0.0),
+    (-1.42, 0.0),
+    (-0.52, 1.40),
+    (-0.52, 1.50),
+    (-0.64, 1.50)
+]
+_stringer = extrude2d(_stringer_2d, -0.035, 0.035) | rot(90, 0, 90)
+_lad_shoe = box(0.14, 0.24, 0.06) | bevel("top_rim", 0.01, segs=1) | align_z0(0.0)
+_tread = box(0.74, 0.12, 0.038) | bevel("all", 0.006, segs=1)
+
+# Parallel handrails rising cleanly above stringers and anchoring into rear deck beam/posts
+_hr_l = tube(bezier([(-0.34, -1.44, 0.55), (-0.34, -0.96, 1.32), (-0.34, -0.58, 1.98), (-0.56, -0.56, 2.14)], segs=22), r=0.022)
+_hr_r = tube(bezier([(0.34, -1.44, 0.55), (0.34, -0.96, 1.32), (0.34, -0.58, 1.98), (0.56, -0.56, 2.14)], segs=22), r=0.022)
+_stanchion_lo = cyl(0.018, 0.50, segs=16)
+_stanchion_hi = cyl(0.018, 0.54, segs=16)
+
+ladder_assembly = (
+    _stringer | move(-0.34, 0, 0)
+    | add(_stringer, at=(0.34, 0, 0))
+    | add(_lad_shoe, at=(-0.34, -1.50, 0))
+    | add(_lad_shoe, at=(0.34, -1.50, 0))
+    | add(_tread, at=(0, -1.38, 0.22))
+    | add(_tread, at=(0, -1.22, 0.46))
+    | add(_tread, at=(0, -1.06, 0.70))
+    | add(_tread, at=(0, -0.90, 0.94))
+    | add(_tread, at=(0, -0.74, 1.18))
+    | add(_tread, at=(0, -0.58, 1.42))
+    | add(_hr_l)
+    | add(_hr_r)
+    | add(_stanchion_lo, at=(-0.34, -1.44, 0.32))
+    | add(_stanchion_lo, at=(0.34, -1.44, 0.32))
+    | add(_stanchion_hi, at=(-0.34, -0.96, 1.06))
+    | add(_stanchion_hi, at=(0.34, -0.96, 1.06))
+    | color(0.70, 0.71, 0.73)
+)
+
+# 7. Front curved U-trough slide chute + entry flange + runout support pier (ground_z = 0)
+_u_prof = [
+    (-0.32, -0.04),
+    (0.32, -0.04),
+    (0.32, 0.18),
+    (0.25, 0.18),
+    (0.23, 0.02),
+    (-0.23, 0.02),
+    (-0.25, 0.18),
+    (-0.32, 0.18)
+]
+_chute_path = bezier([
+    (0.0, 0.50, 1.48),
+    (0.0, 1.30, 1.42),
+    (0.0, 2.20, 0.30),
+    (0.0, 3.15, 0.28)
+], segs=28)
+
+_chute_trough = sweep(_u_prof, _chute_path)
+_entry_flange = box(0.74, 0.18, 0.14) | bevel("all", 0.01, segs=1) | move(0, 0.58, 1.42)
+_runout_pier = box(0.38, 0.14, 0.30) | bevel("vertical", 0.015, segs=2) | align_z0(0.04) | move(0, 2.86, 0)
+_runout_footing = box(0.54, 0.28, 0.07) | bevel("top_rim", 0.012, segs=2) | align_z0(0.0) | move(0, 2.86, 0)
+
+chute_assembly = (
+    _chute_trough
+    | add(_entry_flange)
+    | add(_runout_pier)
+    | add(_runout_footing)
+    | color(0.79, 0.80, 0.82)
+)

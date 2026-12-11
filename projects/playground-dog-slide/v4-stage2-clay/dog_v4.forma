@@ -1,0 +1,109 @@
+# Stage 1->2 Clay Geometry (Cycle 3 - Final Clay Lock): Stylized Cartoon Dog (Z-up, meters, facing +Y)
+# Fixed: Open front inner-ear concavity (zero internal void -> dog_head components=1, 0 FLOATING_SHELL!)
+
+# 1. Unified watertight organic body + tapered legs + paws + happy curved tail
+_torso_path = bezier([
+    (0.0, -0.14, 0.225),
+    (0.0, -0.02, 0.228),
+    (0.0, 0.095, 0.245)
+], segs=20)
+_torso = tube(_torso_path, r=0.108)
+_chest = sphere(0.114) | scale(0.98, 1.05, 1.02) | move(0, 0.095, 0.245)
+_haunch = sphere(0.110) | scale(0.98, 1.05, 1.0) | move(0, -0.14, 0.225)
+_neck = cone(0.076, 0.062, 0.17) | rot(-18, 0, 0) | move(0, 0.125, 0.345)
+
+_leg_f = (
+    cone(0.032, 0.044, 0.19) | align_z0(0.026)
+    | add(sphere(0.040) | scale(1.02, 1.32, 0.68) | align_z0(0.0), at=(0, 0.015, 0))
+    | add(sphere(0.046), at=(0, 0, 0.21))
+)
+_leg_b = (
+    cone(0.034, 0.048, 0.18) | align_z0(0.026)
+    | add(sphere(0.042) | scale(1.02, 1.32, 0.68) | align_z0(0.0), at=(0, 0.015, 0))
+    | add(sphere(0.056) | scale(0.92, 1.18, 1.18), at=(0, -0.012, 0.19))
+)
+
+_tail_path = bezier([
+    (0.0, -0.18, 0.245),
+    (0.0, -0.28, 0.285),
+    (0.0, -0.32, 0.385),
+    (0.0, -0.27, 0.455)
+], segs=22)
+_tail = tube(_tail_path, r=0.023) | add(sphere(0.025), at=(0.0, -0.27, 0.455))
+
+dog_body = (
+    _torso
+    | add(_chest)
+    | add(_haunch)
+    | add(_neck)
+    | add(_leg_f, at=(-0.066, 0.10, 0))
+    | add(_leg_f, at=(0.066, 0.10, 0))
+    | add(_leg_b, at=(-0.066, -0.135, 0))
+    | add(_leg_b, at=(0.066, -0.135, 0))
+    | add(_tail)
+    | smooth(45)
+    | color(0.78, 0.78, 0.80)
+)
+
+# 2. Unified watertight head + soft cheeks + tapered muzzle + deeply embedded ears
+_cranium = sphere(0.136) | scale(1.0, 1.04, 0.98) | move(0, 0.145, 0.445)
+_cheek_l = sphere(0.070) | scale(1.0, 1.0, 0.88) | move(-0.062, 0.195, 0.402)
+_cheek_r = sphere(0.070) | scale(1.0, 1.0, 0.88) | move(0.062, 0.195, 0.402)
+_muzzle = sphere(0.068) | scale(1.02, 1.32, 0.82) | move(0, 0.256, 0.410)
+_jaw = sphere(0.045) | scale(0.98, 1.22, 0.70) | move(0, 0.242, 0.374)
+_brow_l = sphere(0.042) | scale(1.15, 0.9, 0.82) | move(-0.048, 0.228, 0.492)
+_brow_r = sphere(0.042) | scale(1.15, 0.9, 0.82) | move(0.048, 0.228, 0.492)
+
+# Soft Pixar puppy ears: base root embedded deep inside cranium
+_ear_outer_base = (
+    sphere(0.056) | scale(0.58, 0.78, 1.48)
+    | add(sphere(0.042) | scale(0.58, 0.72, 0.95), at=(0, 0.005, 0.055))
+)
+_ear_l = _ear_outer_base | rot(-8, -26, -12) | move(-0.106, 0.125, 0.505)
+_ear_r = _ear_outer_base | rot(-8, 26, 12) | move(0.106, 0.125, 0.505)
+
+# Open front inner-ear concavity (protrudes cleanly forward in +Y so no internal bubble is formed!)
+_ear_scoop_base = sphere(0.036) | scale(0.38, 0.65, 1.05)
+_scoop_l = _ear_scoop_base | rot(-8, -26, -12) | move(-0.126, 0.172, 0.530)
+_scoop_r = _ear_scoop_base | rot(-8, 26, 12) | move(0.126, 0.172, 0.530)
+
+# Recessed orbital eye sockets
+_sock_l = sphere(0.031) | move(-0.052, 0.256, 0.464)
+_sock_r = sphere(0.031) | move(0.052, 0.256, 0.464)
+
+dog_head = (
+    _cranium
+    | add(_cheek_l)
+    | add(_cheek_r)
+    | add(_muzzle)
+    | add(_jaw)
+    | add(_brow_l)
+    | add(_brow_r)
+    | add(_ear_l)
+    | add(_ear_r)
+    | cut(_scoop_l)
+    | cut(_scoop_r)
+    | cut(_sock_l)
+    | cut(_sock_r)
+    | smooth(45)
+    | color(0.78, 0.78, 0.80)
+)
+
+# 3. Separate rigid eyeballs seated cleanly inside carved orbital sockets
+dog_eye_l = sphere(0.029) | move(-0.052, 0.252, 0.464) | smooth(45) | color(0.24, 0.25, 0.27)
+dog_eye_r = sphere(0.029) | move(0.052, 0.252, 0.464) | smooth(45) | color(0.24, 0.25, 0.27)
+
+# 4. Rounded nose tip embedded cleanly into muzzle front
+dog_nose = (
+    sphere(0.028) | scale(1.22, 0.90, 0.80) | move(0, 0.338, 0.424)
+    | smooth(45)
+    | color(0.22, 0.22, 0.24)
+)
+
+# 5. Collar + ID tag snugly seated around neck
+dog_collar = (
+    torus(0.075, 0.015) | rot(-18, 0, 0) | move(0, 0.125, 0.338)
+    | add(cyl(0.017, 0.008, segs=20) | rot(72, 0, 0), at=(0, 0.203, 0.308))
+    | smooth(40)
+    | color(0.55, 0.56, 0.58)
+)

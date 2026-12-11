@@ -1,0 +1,69 @@
+{
+  "contract_version": "1.0",
+  "project_name": "playground_slide_and_dog_v4",
+  "stage_lock": "stage_1_geometry_clay",
+  "units": "m",
+  "up_axis": "+Z (Forma) -> +Y (glTF export)",
+  "assets": {
+    "slide_v4": {
+      "global_bounds": {
+        "width_x": 1.60,
+        "depth_y": 4.95,
+        "height_z": 3.25,
+        "ground_z": 0.0
+      },
+      "load_paths": [
+        {
+          "name": "tower_frame",
+          "chain": ["roof_shell", "corner_posts", "deck_beams", "footing_shoes"],
+          "terminates_at_ground": true
+        },
+        {
+          "name": "ladder_path",
+          "chain": ["deck_rear_beam", "ladder_stringers", "ladder_treads", "ladder_footings"],
+          "terminates_at_ground": true
+        },
+        {
+          "name": "chute_path",
+          "chain": ["deck_front_beam", "chute_trough", "runout_pier", "runout_footing"],
+          "terminates_at_ground": true
+        }
+      ],
+      "parts": [
+        {"id": "tower_structure", "paradigm": "hard-surface", "form_tier": "primary", "parent_id": "world", "mate": {"type": "coplanar_flush", "datum_ref": "ground_z=0", "embed_depth_or_gap": 0.0, "joinery_detail": "base_shoes_and_gussets"}, "bevel_radius": 0.012, "material_class": "painted_wood"},
+        {"id": "roof_assembly", "paradigm": "hard-surface", "form_tier": "primary", "parent_id": "tower_structure", "mate": {"type": "collar_bracket", "datum_ref": "post_tops_z=2.60", "embed_depth_or_gap": 0.04, "joinery_detail": "ridge_and_eave_beams"}, "bevel_radius": 0.015, "material_class": "painted_wood"},
+        {"id": "ladder_assembly", "paradigm": "hard-surface", "form_tier": "secondary", "parent_id": "tower_structure", "mate": {"type": "embedded_union", "datum_ref": "rear_deck_beam_y=-0.56", "embed_depth_or_gap": 0.04, "joinery_detail": "mortised_treads_and_footings"}, "bevel_radius": 0.008, "material_class": "coated_metal"},
+        {"id": "chute_assembly", "paradigm": "hard-surface", "form_tier": "primary", "parent_id": "tower_structure", "mate": {"type": "embedded_union", "datum_ref": "front_deck_beam_y=0.56", "embed_depth_or_gap": 0.05, "joinery_detail": "entry_flange_and_runout_pier"}, "bevel_radius": 0.015, "material_class": "matte_plastic"}
+      ]
+    },
+    "dog_v4": {
+      "global_bounds": {
+        "width_x": 0.36,
+        "depth_y": 0.72,
+        "height_z": 0.62,
+        "ground_z": 0.0
+      },
+      "load_paths": [
+        {
+          "name": "quadruped_stance",
+          "chain": ["dog_head", "dog_body", "four_legs_and_paws"],
+          "terminates_at_ground": true
+        }
+      ],
+      "parts": [
+        {"id": "dog_body", "paradigm": "organic-sdf", "form_tier": "primary", "parent_id": "world", "mate": {"type": "coplanar_flush", "datum_ref": "ground_z=0", "embed_depth_or_gap": 0.0, "joinery_detail": "embedded_capsule_limbs"}, "material_class": "stylized_fur"},
+        {"id": "dog_head", "paradigm": "organic-sdf", "form_tier": "primary", "parent_id": "dog_body", "mate": {"type": "embedded_union", "datum_ref": "neck_top", "embed_depth_or_gap": 0.05, "joinery_detail": "embedded_ears_and_carved_inner_ear"}, "material_class": "stylized_fur"},
+        {"id": "dog_eyes", "paradigm": "hard-surface", "form_tier": "secondary", "parent_id": "dog_head", "mate": {"type": "rigid_socket", "datum_ref": "carved_eye_sockets", "embed_depth_or_gap": 0.01, "joinery_detail": "orbital_socket"}, "material_class": "glossy_eye"},
+        {"id": "dog_nose", "paradigm": "organic-sdf", "form_tier": "secondary", "parent_id": "dog_head", "mate": {"type": "embedded_union", "datum_ref": "muzzle_tip", "embed_depth_or_gap": 0.015, "joinery_detail": "smooth_seat"}, "material_class": "organic_skin"},
+        {"id": "dog_collar", "paradigm": "hard-surface", "form_tier": "tertiary", "parent_id": "dog_body", "mate": {"type": "collar_bracket", "datum_ref": "neck_axis", "embed_depth_or_gap": 0.005, "joinery_detail": "collar_and_tag"}, "material_class": "coated_metal"}
+      ]
+    }
+  },
+  "oracle_gates": {
+    "require_watertight_manifold": true,
+    "max_unintended_disjoint_islands": 0,
+    "max_ground_gap_m": 0.002,
+    "require_clay_4view_approval": true,
+    "max_vlm_critique_cycles": 3
+  }
+}

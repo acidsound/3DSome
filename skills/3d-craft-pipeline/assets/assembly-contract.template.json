@@ -1,0 +1,43 @@
+{
+  "contract_version": "1.0",
+  "project_name": "<asset_or_scene_name>",
+  "stage_lock": "stage_0_geometry",
+  "units": "m",
+  "up_axis": "+Y",
+  "global_bounds": {
+    "width_x": 0.0,
+    "height_y": 0.0,
+    "depth_z": 0.0,
+    "ground_y": 0.0
+  },
+  "load_paths": [
+    {
+      "name": "primary_structure",
+      "chain": ["top_deck", "support_beams", "columns", "ground_footings"],
+      "terminates_at_ground_y": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "part_id",
+      "paradigm": "hard-surface | organic-sdf | subd",
+      "form_tier": "primary | secondary | tertiary",
+      "parent_id": "world | parent_part_id",
+      "mate": {
+        "type": "embedded_union | carved_cavity | coplanar_flush | collar_bracket | rigid_socket",
+        "datum_ref": "parent_face_or_axis",
+        "embed_depth_or_gap": 0.0,
+        "joinery_detail": "collar | bracket | gusset | smooth_blend | none"
+      },
+      "bevel_radius": 0.01,
+      "material_class": "painted_wood | coated_metal | stylized_fur | matte_plastic | organic_skin"
+    }
+  ],
+  "oracle_gates": {
+    "require_watertight_manifold": true,
+    "max_unintended_disjoint_islands": 0,
+    "max_ground_gap_m": 0.002,
+    "require_clay_4view_approval": true,
+    "max_vlm_critique_cycles": 3
+  }
+}
