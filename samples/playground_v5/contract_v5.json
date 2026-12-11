@@ -1,0 +1,315 @@
+{
+  "contract_version": "2.0",
+  "project_name": "playground_dachshund_v5",
+  "stage_lock": "stage_5_verified",
+  "units": "m",
+  "up_axis": "+Y",
+  "design_brief": {
+    "concept_summary": "Original baby dachshund puppy playing on a warm timber-and-coral park playground slide in golden afternoon light. Design-first craft with explicit optimization hooks (LOD/instancing/scalable shell count).",
+    "shape_language": "Exaggerated long low sausage body with floppy velvety ears and tapering tail (Tier A organic), beveled joinery timber and rounded U-trough chute (Tier A/B hard-surface), organic rolling park terrain with botanical broadleaf trees and grass tufts (Tier C).",
+    "silhouette_landmarks": [
+      "Long low dachshund torso with short stubby paws and large drooping ears",
+      "Continuous A-frame timber roof tower with sweeping Bezier coral chute",
+      "Indented landing sandpit framed by beveled log curbs and grounded park bench",
+      "Botanical broadleaf canopy backdrop with undulating park horizon"
+    ]
+  },
+  "color_script": {
+    "dominant_hue": "Desaturated afternoon park sage grass (#7E9A68) and warm sky gradient (#CFE4F5 to #F4E9D6)",
+    "secondary_hue": "Natural cedar timber (#B88454), cream play sand (#DFC89E), matte slate-blue roof (#4A6B82)",
+    "accent_hue": "Deep chestnut-and-cream-tan baby dachshund (#7B3F22 / #D8A878) and warm coral chute (#D95B38)",
+    "value_bands": {
+      "foreground_hero": "high_contrast",
+      "midground_props": "medium_contrast",
+      "background_dressing": "low_contrast_desaturated"
+    }
+  },
+  "runtime_budget": {
+    "max_triangles_hero": 8000,
+    "max_triangles_scene": 120000,
+    "max_draw_calls": 45,
+    "target_fps": 60,
+    "optimization_hooks": [
+      "InstancedMesh for trees, grass tufts, pebbles",
+      "Scalable shell-fur layer count (default 4, configurable 0..6)",
+      "Single merged geometry per static Tier B/C prop"
+    ]
+  },
+  "assets": [
+    {
+      "id": "slide_v4",
+      "source_file": "../playground_v4/slide_v4.glb",
+      "tier": "tier_a_hero",
+      "paradigm": "hard-surface",
+      "form_tier": "primary",
+      "parent_id": "world",
+      "mate": {
+        "type": "coplanar_flush",
+        "datum_ref": "ground_y=0",
+        "embed_depth_or_gap": 0.0,
+        "joinery_detail": "collar"
+      },
+      "bevel_radius": 0.015,
+      "rig_spec": {
+        "required": false,
+        "skinning_method": "none",
+        "joints": [],
+        "rigid_subparts": [],
+        "secondary_motion": []
+      },
+      "surface_spec": {
+        "material_class": "painted_wood",
+        "uv_strategy": "lscm_unwrap",
+        "micro_surface": "pbr_maps",
+        "albedo_srgb_range": [
+          70,
+          230
+        ],
+        "roughness_range": [
+          0.28,
+          0.78
+        ]
+      }
+    },
+    {
+      "id": "dachshund_v7",
+      "source_file": "../playground_v4/dachshund_v7.glb",
+      "tier": "tier_a_hero",
+      "paradigm": "organic-sdf",
+      "form_tier": "primary",
+      "parent_id": "world",
+      "mate": {
+        "type": "coplanar_flush",
+        "datum_ref": "ground_y=0",
+        "embed_depth_or_gap": 0.0,
+        "joinery_detail": "smooth_blend"
+      },
+      "bevel_radius": 0.0,
+      "rig_spec": {
+        "required": true,
+        "skinning_method": "cor_bonedry",
+        "joints": [
+          "root",
+          "pelvis",
+          "spine_1",
+          "spine_2",
+          "chest",
+          "neck",
+          "head",
+          "ear_l",
+          "ear_r",
+          "tail_1",
+          "tail_2",
+          "leg_fl_upper",
+          "leg_fl_lower",
+          "leg_fr_upper",
+          "leg_fr_lower",
+          "leg_bl_upper",
+          "leg_bl_lower",
+          "leg_br_upper",
+          "leg_br_lower"
+        ],
+        "rigid_subparts": [
+          "dachshund_eye_l",
+          "dachshund_eye_r"
+        ],
+        "secondary_motion": [
+          "ear_l",
+          "ear_r",
+          "tail_1",
+          "tail_2"
+        ]
+      },
+      "surface_spec": {
+        "material_class": "stylized_fur",
+        "uv_strategy": "vertex_color_plus_micro_shader",
+        "micro_surface": "velvet_sheen_and_micro_normal_plus_shell_fur",
+        "albedo_srgb_range": [
+          55,
+          225
+        ],
+        "roughness_range": [
+          0.55,
+          0.78
+        ]
+      }
+    },
+    {
+      "id": "sandpit_curb",
+      "tier": "tier_b_midground",
+      "paradigm": "hard-surface",
+      "form_tier": "secondary",
+      "parent_id": "world",
+      "mate": {
+        "type": "coplanar_flush",
+        "datum_ref": "ground_y=0",
+        "embed_depth_or_gap": 0.0,
+        "joinery_detail": "collar"
+      },
+      "bevel_radius": 0.015,
+      "rig_spec": {
+        "required": false,
+        "skinning_method": "none",
+        "joints": [],
+        "rigid_subparts": [],
+        "secondary_motion": []
+      },
+      "surface_spec": {
+        "material_class": "painted_wood",
+        "uv_strategy": "lscm_unwrap",
+        "micro_surface": "pbr_maps",
+        "albedo_srgb_range": [
+          80,
+          210
+        ],
+        "roughness_range": [
+          0.6,
+          0.82
+        ]
+      }
+    },
+    {
+      "id": "park_bench",
+      "tier": "tier_b_midground",
+      "paradigm": "hard-surface",
+      "form_tier": "secondary",
+      "parent_id": "world",
+      "mate": {
+        "type": "coplanar_flush",
+        "datum_ref": "ground_y=0",
+        "embed_depth_or_gap": 0.0,
+        "joinery_detail": "bracket"
+      },
+      "bevel_radius": 0.012,
+      "rig_spec": {
+        "required": false,
+        "skinning_method": "none",
+        "joints": [],
+        "rigid_subparts": [],
+        "secondary_motion": []
+      },
+      "surface_spec": {
+        "material_class": "painted_wood",
+        "uv_strategy": "lscm_unwrap",
+        "micro_surface": "pbr_maps",
+        "albedo_srgb_range": [
+          60,
+          210
+        ],
+        "roughness_range": [
+          0.4,
+          0.78
+        ]
+      }
+    },
+    {
+      "id": "park_trees",
+      "tier": "tier_c_background",
+      "paradigm": "procedural-foliage",
+      "form_tier": "tertiary",
+      "parent_id": "world",
+      "mate": {
+        "type": "embedded_union",
+        "datum_ref": "terrain_surface",
+        "embed_depth_or_gap": 0.12,
+        "joinery_detail": "none"
+      },
+      "bevel_radius": 0.0,
+      "rig_spec": {
+        "required": false,
+        "skinning_method": "none",
+        "joints": [],
+        "rigid_subparts": [],
+        "secondary_motion": []
+      },
+      "surface_spec": {
+        "material_class": "foliage",
+        "uv_strategy": "vertex_color_plus_micro_shader",
+        "micro_surface": "none",
+        "albedo_srgb_range": [
+          60,
+          175
+        ],
+        "roughness_range": [
+          0.68,
+          0.85
+        ]
+      }
+    },
+    {
+      "id": "park_terrain_and_tufts",
+      "tier": "tier_c_background",
+      "paradigm": "procedural-foliage",
+      "form_tier": "tertiary",
+      "parent_id": "world",
+      "mate": {
+        "type": "coplanar_flush",
+        "datum_ref": "ground_y=0_central_flat_rolling_outer",
+        "embed_depth_or_gap": 0.0,
+        "joinery_detail": "none"
+      },
+      "bevel_radius": 0.0,
+      "rig_spec": {
+        "required": false,
+        "skinning_method": "none",
+        "joints": [],
+        "rigid_subparts": [],
+        "secondary_motion": []
+      },
+      "surface_spec": {
+        "material_class": "terrain",
+        "uv_strategy": "triplanar",
+        "micro_surface": "pbr_maps",
+        "albedo_srgb_range": [
+          65,
+          200
+        ],
+        "roughness_range": [
+          0.72,
+          0.85
+        ]
+      }
+    }
+  ],
+  "load_paths": [
+    {
+      "name": "slide_tower_and_chute",
+      "chain": [
+        "roof_assembly",
+        "tower_structure",
+        "chute_assembly",
+        "ladder_assembly",
+        "ground_footings"
+      ],
+      "terminates_at_ground": true
+    },
+    {
+      "name": "park_bench_frame",
+      "chain": [
+        "seat_slats",
+        "backrest_slats",
+        "cast_iron_legs",
+        "ground_feet"
+      ],
+      "terminates_at_ground": true
+    },
+    {
+      "name": "sandpit_curb_ring",
+      "chain": [
+        "timber_curb_logs",
+        "corner_posts",
+        "ground_y=0"
+      ],
+      "terminates_at_ground": true
+    }
+  ],
+  "oracle_gates": {
+    "stage_1_watertight_manifold": true,
+    "stage_1_max_floating_shells": 0,
+    "stage_1_no_double_voxelization": true,
+    "stage_2_clay_4view_approved": true,
+    "stage_3_rig_joints_verified": true,
+    "stage_4_lookdev_closeup_verified": true,
+    "stage_5_rendered_frame_verified": true
+  }
+}
