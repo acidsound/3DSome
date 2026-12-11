@@ -1,10 +1,10 @@
-# Stage 1->2: Baby Park Owl v1 (Articulated Beak + Separated Wings + Large Amber Eyes)
+# Stage 1->2: Baby Park Owl v2 (Curved Avian Paddle Wings + Hooked Beak + Large Amber Eyes)
 owl_sculpt = (
     load("owl_v2_hi.obj")
-    | decimate(faces=5800)
+    | decimate(faces=6000)
     | smooth(angle=45, weighted=true)
 )
 
-_owl_eye = sphere(r=0.025, segs=16)
-owl_eye_l = _owl_eye | move(-0.044, -0.082, 0.268)
-owl_eye_r = _owl_eye | move( 0.044, -0.082, 0.268)
+_owl_eye = sphere(r=0.025, segs=24)
+owl_eye_l = _owl_eye | move(-0.045, -0.080, 0.270)
+owl_eye_r = _owl_eye | move( 0.045, -0.080, 0.270)

@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.1",
+  "contract_version": "2.2",
   "project_name": "<asset_or_scene_name>",
   "stage_lock": "stage_0_brief_and_contract",
   "units": "m",
@@ -47,6 +47,7 @@
             "name": "<e.g. jaw_mouth | beak | eyelids | folded_wings | fingers | hatch>",
             "bind_pose_clearance_m": 0.008,
             "interior_geometry": "<e.g. carved_oral_cavity_and_tongue | inner_wing_underside | cockpit_recess>",
+            "folded_rest_silhouette": "<expected natural shape when folded/closed>",
             "driving_bone": "<matching joint in rig_spec>"
           }
         ]
@@ -54,14 +55,16 @@
       "rig_spec": {
         "required": false,
         "skinning_method": "cor_bonedry | rigid_parent | none",
+        "skinning_res": 64,
         "joints": ["root", "spine", "neck", "head", "jaw"],
         "rigid_subparts": ["eye_l", "eye_r"],
         "secondary_motion": ["ears", "tail"]
       },
       "surface_spec": {
         "material_class": "stylized_fur | feathers | painted_wood | coated_metal | matte_plastic | foliage | terrain",
-        "uv_strategy": "lscm_unwrap | triplanar | vertex_color_plus_micro_shader",
-        "micro_surface": "velvet_sheen_and_micro_normal | shell_fur | pbr_maps | none",
+        "uv_strategy": "lscm_unwrap | object_space_procedural_shader | triplanar",
+        "sharp_boundary_method": "fragment_shader | high_res_texture",
+        "micro_surface": "object_space_scallop_feathers | velvet_sheen_and_micro_normal | shell_fur | pbr_maps | none",
         "albedo_srgb_range": [50, 240],
         "roughness_range": [0.25, 0.85]
       }
@@ -81,7 +84,7 @@
     "stage_1_articulation_clearances_verified": false,
     "stage_2_clay_4view_approved": false,
     "stage_3_rig_joints_verified": false,
-    "stage_4_lookdev_closeup_verified": false,
+    "stage_4_standalone_closeup_3pose_verified": false,
     "stage_5_rendered_frame_verified": false
   }
 }
