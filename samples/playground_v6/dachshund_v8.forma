@@ -1,0 +1,16 @@
+# Stage 1->2: Baby Dachshund v8 (Articulated Jaw + Oral Cavity + Separate Tongue)
+dachshund_sculpt = (
+    load("dachshund_v8_hi.obj")
+    | decimate(faces=6000)
+    | smooth(angle=45, weighted=true)
+)
+
+dachshund_tongue = (
+    load("dachshund_v8_tongue_hi.obj")
+    | decimate(faces=360)
+    | smooth(angle=45, weighted=true)
+)
+
+_eye = sphere(r=0.021, segs=16)
+dachshund_eye_l = _eye | move(-0.052, -0.278, 0.295)
+dachshund_eye_r = _eye | move( 0.052, -0.278, 0.295)
