@@ -1,4 +1,4 @@
-# 3D Craft & Verification Numeric Reference (v2.1)
+# 3D Craft & Verification Numeric Reference (v2.2)
 
 ## 1. Asset Tiering & Budget Allocation
 
@@ -47,4 +47,4 @@
 - **Lighting & Color Discipline**:
   - Key-to-Fill: `2:1` (high-key) to `4:1-8:1` (cinematic); warm key (~45 deg off-axis) + cool sky fill + silhouette rim light + eye catchlight.
   - WebGL/Three.js: `material.color = 0xffffff` when diffuse `map` is bound; color maps = `SRGBColorSpace`, data maps = `NoColorSpace`; wait for `onload`/`img.decode()` before rendering first frame; prefer Khronos PBR Neutral, AgX, or calibrated ACESFilmic tone mapping; never dispose an active PMREM environment.
-  - Visual Render Gate: Verify actual rendered frame for unobstructed 3/4 hero framing, zero black textures, zero terrain interpenetration, symmetric rigid subparts, and clear FG/MG/BG grayscale value separation.
+  - Per-Object Close-Up & Wide Visual Render Gate: Visually inspect a lightweight studio close-up (>= 50% frame fill, shaded + posed) of EVERY Tier A object PLUS the wide establishing shot. Prefer fragment-shader iris/pupil/catchlight over vertex-colored eyes, mask shell-fur away from eye sockets/noses/mouths, and iterate whenever a close-up reveals form or lookdev defects.

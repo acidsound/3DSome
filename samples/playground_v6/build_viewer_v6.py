@@ -22,7 +22,7 @@ def b64_file(path):
 
 slide_b64 = b64_file(os.path.join(V4_DIR, "slide_v4.glb"))
 dog_b64 = b64_file(os.path.join(V6_DIR, "dachshund_v8_rigged.glb"))
-owl_b64 = b64_file(os.path.join(V6_DIR, "owl_v1_rigged.glb"))
+owl_b64 = b64_file(os.path.join(V6_DIR, "owl_v2_rigged.glb"))
 curb_b64 = b64_file(os.path.join(V5_DIR, "sandpit_curb.glb"))
 bench_b64 = b64_file(os.path.join(V5_DIR, "park_bench.glb"))
 beech_b64 = b64_file(os.path.join(V5_DIR, "trees_beech/european_beech.glb"))
@@ -471,9 +471,9 @@ html = f"""<!DOCTYPE html>
   function paintOwlFeathers(geo) {{
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
-    const cTawny = new THREE.Color(0x7c5a3e);
-    const cDarkWing = new THREE.Color(0x4b3322);
-    const cCream = new THREE.Color(0xe8d9be);
+    const cTawny = new THREE.Color(0x6e472a);
+    const cDarkWing = new THREE.Color(0x3c2313);
+    const cCream = new THREE.Color(0xe2cda8);
     const cBeak = new THREE.Color(0xd89b3c);
     const cFoot = new THREE.Color(0xc9964c);
     const cMouth = new THREE.Color(0x6e2830);
@@ -552,7 +552,7 @@ html = f"""<!DOCTYPE html>
       normalScale: new THREE.Vector2(0.45, 0.45)
     }});
     mat.onBeforeCompile = (shader) => {{
-      shader.uniforms.uShellOffset = {{ value: frac * 0.0085 }};
+      shader.uniforms.uShellOffset = {{ value: frac * 0.0062 }};
       shader.uniforms.uShellFrac = {{ value: frac }};
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `
@@ -563,9 +563,13 @@ html = f"""<!DOCTYPE html>
         .replace('#include <begin_vertex>', `
           #include <begin_vertex>
           vObjPos = position;
-          // Suppress shell extrusion on nose tip so nose stays sleek & glossy
-          float noseMask = smoothstep(0.026, 0.048, length(position - vec3(0.0, 0.262, 0.372)));
-          transformed += normal * (uShellOffset * noseMask);
+          // Suppress shell extrusion on nose tip, orbital eye rims, and mouth interior
+          float noseMask = smoothstep(0.030, 0.050, length(position - vec3(0.0, 0.274, 0.374)));
+          float eyeLMask = smoothstep(0.028, 0.042, length(position - vec3(-0.052, 0.295, 0.278)));
+          float eyeRMask = smoothstep(0.028, 0.042, length(position - vec3( 0.052, 0.295, 0.278)));
+          float mouthMask = smoothstep(0.032, 0.052, length(position - vec3(0.0, 0.236, 0.312)));
+          float furMask = noseMask * eyeLMask * eyeRMask * mouthMask;
+          transformed += normal * (uShellOffset * furMask);
         `);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `
@@ -581,9 +585,9 @@ html = f"""<!DOCTYPE html>
         .replace('#include <clipping_planes_fragment>', `
           #include <clipping_planes_fragment>
           // Procedural fine fur strand density tapering smoothly toward outer shell tip
-          vec3 furCell = floor(vObjPos * 165.0);
+          vec3 furCell = floor(vObjPos * 260.0);
           float strandH = hash31(furCell);
-          float noseKeep = smoothstep(0.028, 0.045, length(vObjPos - vec3(0.0, 0.262, 0.372)));
+          float noseKeep = smoothstep(0.030, 0.048, length(vObjPos - vec3(0.0, 0.274, 0.374))) * smoothstep(0.028, 0.040, length(vObjPos - vec3(-0.052, 0.295, 0.278))) * smoothstep(0.028, 0.040, length(vObjPos - vec3(0.052, 0.295, 0.278)));
           if (noseKeep < 0.5 || strandH < uShellFrac * 0.78) discard;
         `)
         .replace('#include <dithering_fragment>', `
@@ -1055,18 +1059,57 @@ html = f"""<!DOCTYPE html>
     const owlGroup = new THREE.Group();
     owlGroup.add(owlRoot);
 
-    const owlFeatherMat = new THREE.MeshPhysicalMaterial({{
+    const owlFeatherMat = new THREE.MeshStandardMaterial({{
       vertexColors: true,
-      roughness: 0.72,
+      roughness: 0.76,
       metalness: 0.0,
-      sheen: new THREE.Color(0xf0dfc4),
-      normalMap: furNormal,
-      normalScale: new THREE.Vector2(0.28, 0.28),
       skinning: true
     }});
+    // Object-space procedural overlapping feather scallop & barring shader (works cleanly without UVs!)
+    owlFeatherMat.onBeforeCompile = (sh) => {{
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vOwlPos;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOwlPos = position;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vOwlPos;')
+        .replace('#include <color_fragment>', `
+          #include <color_fragment>
+          // Mask out beak and feet so scallops only appear on plumage
+          float isPlumage = smoothstep(0.040, 0.058, vOwlPos.y) * (1.0 - smoothstep(0.082, 0.094, vOwlPos.z) * step(0.205, vOwlPos.y) * step(vOwlPos.y, 0.268) * step(abs(vOwlPos.x), 0.028));
+          // Overlapping scalloped feather rows
+          float row = vOwlPos.y * 58.0;
+          float rowIdx = floor(row);
+          float col = vOwlPos.x * 52.0 + vOwlPos.z * 26.0 + mod(rowIdx, 2.0) * 0.5;
+          vec2 fuv = vec2(fract(col) - 0.5, fract(row));
+          float scallop = smoothstep(0.46, 0.34, length(vec2(fuv.x * 1.15, (fuv.y - 0.22) * 0.95)));
+          float edgeRim = smoothstep(0.38, 0.48, length(vec2(fuv.x * 1.15, (fuv.y - 0.22) * 0.95))) * (1.0 - smoothstep(0.48, 0.54, length(vec2(fuv.x * 1.15, (fuv.y - 0.22) * 0.95))));
+          float shade = mix(0.86, 1.07, scallop) - edgeRim * 0.14;
+          diffuseColor.rgb *= mix(1.0, shade, isPlumage * 0.85);
+        `);
+    }};
     const owlEyeMat = new THREE.MeshPhysicalMaterial({{
-      vertexColors: true, roughness: 0.08, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.05, skinning: true
+      color: 0xffffff, roughness: 0.06, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.04, skinning: true
     }});
+    owlEyeMat.onBeforeCompile = (sh) => {{
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vEyeLocal;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 ec = vec3(position.x >= 0.0 ? 0.044 : -0.044, 0.268, 0.082); vEyeLocal = normalize(position - ec);');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vEyeLocal;')
+        .replace('#include <color_fragment>', `
+          #include <color_fragment>
+          vec3 en = normalize(vEyeLocal);
+          float rFront = length(en.xy);
+          float isFront = smoothstep(0.15, 0.35, en.z);
+          vec3 irisCol = mix(vec3(0.95, 0.62, 0.08), vec3(0.62, 0.32, 0.04), smoothstep(0.32, 0.88, rFront));
+          float pupil = 1.0 - smoothstep(0.42, 0.47, rFront);
+          vec3 col = mix(irisCol, vec3(0.03, 0.02, 0.02), pupil * isFront);
+          // Crisp white catchlight glint
+          float glint = 1.0 - smoothstep(0.10, 0.14, length(en.xy - vec2(0.22, 0.24)));
+          col = mix(col, vec3(1.0), glint * isFront * 0.92);
+          diffuseColor.rgb = mix(vec3(0.14, 0.08, 0.04), col, isFront);
+        `);
+    }};
 
     for (const p of owlParsed.parts) {{
       if (p.name === 'owl_sculpt') {{
@@ -1316,13 +1359,15 @@ html = f"""<!DOCTYPE html>
       }}
 
       // Apply Separated Wings (v2.1 Separating Interface!): fold down cleanly OR flap wide!
-      const wingDrop = wingFold * 0.92;
+      const wingDrop = wingFold * 0.98;
       owlBones.wing_l_upper.rotation.z =  wingDrop + flap;
       owlBones.wing_r_upper.rotation.z = -wingDrop - flap;
-      owlBones.wing_l_upper.rotation.y = -wingFold * 0.28;
-      owlBones.wing_r_upper.rotation.y =  wingFold * 0.28;
-      owlBones.wing_l_lower.rotation.z =  wingFold * 0.22 + flap * 0.45;
-      owlBones.wing_r_lower.rotation.z = -wingFold * 0.22 - flap * 0.45;
+      owlBones.wing_l_upper.rotation.y =  wingFold * 0.42;
+      owlBones.wing_r_upper.rotation.y = -wingFold * 0.42;
+      owlBones.wing_l_upper.rotation.x =  wingFold * 0.18;
+      owlBones.wing_r_upper.rotation.x =  wingFold * 0.18;
+      owlBones.wing_l_lower.rotation.z =  wingFold * 0.18 + flap * 0.45;
+      owlBones.wing_r_lower.rotation.z = -wingFold * 0.18 - flap * 0.45;
 
       // Apply Articulated Lower Beak (v2.1 Separating Interface!) + ear tuft twitch
       owlBones.beak_lower.rotation.x = hoot;
