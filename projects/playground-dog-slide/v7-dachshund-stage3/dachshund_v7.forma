@@ -1,0 +1,14 @@
+# Stage 1->2 Original Baby Dachshund Puppy (v7)
+# Direct QEM decimation from 100% manifold MT6 high-poly (NO double-voxelization!)
+# Runtime target: <= 6,500 tris total (60-120 FPS WebGL), WT=ok, NM=0.
+
+dachshund_sculpt = (
+    load("dachshund_v7_hi.obj")
+    | decimate(faces=5800)
+    | smooth(60, weighted=true)
+    | color(0.79, 0.79, 0.81)
+)
+
+# Separate rigid glossy eyeballs seated cleanly in carved orbital sockets (-Y facing)
+dachshund_eye_l = sphere(0.021) | decimate(faces=320) | move(-0.052, -0.276, 0.292) | smooth(50) | color(0.18, 0.19, 0.21)
+dachshund_eye_r = sphere(0.021) | decimate(faces=320) | move(0.052, -0.276, 0.292) | smooth(50) | color(0.18, 0.19, 0.21)
