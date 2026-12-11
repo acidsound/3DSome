@@ -75,7 +75,7 @@ Author materials and surface tactility using the numeric guardrails in `referenc
 1. **No bare flat/vertex-color handoff**: When the brief calls for tactile materials (fur, feathers, velvet, wood grain, fabric, brushed metal), add appropriate micro-surface detail (UV-mapped or triplanar PBR normal/roughness maps, Fresnel Velvet Sheen fuzz, or scalable skinned shell-fur layers). Shade interior cavities (mouth interiors, inner wings, recessed bays) intentionally so open poses read cleanly.
 2. **PBR numeric clamps**: Keep dielectric albedo in `50-240 sRGB`, raw metal F0 in `180-255 sRGB`, and stylized roughness in `0.25-0.85` (narrow intra-material variance `+/- 0.08-0.15`).
 3. **Async texture safety**: Gate initial WebGL rendering on texture decode/load completion (`onload` / `img.decode()`) and set `material.color = 0xffffff` whenever a diffuse `map` is bound, with `SRGBColorSpace` for color maps and `NoColorSpace` for data maps.
-4. **Lookdev gate check**: Inspect a close-up render of each Tier A material under neutral lighting to verify micro-detail, color fidelity, and zero black or stretched textures.
+4. **Per-object close-up visual inspection loop (mandatory)**: Never sign off from a wide establishing shot alone. Render a lightweight standalone close-up (>= 50% frame fill) of EVERY Tier A hero object in its final shaded and posed state (including open/active articulation pose), inspect each rendered image directly via vision, fix every visual flaw at the source (such as jagged vertex-colored pupils, shell-fur eye overhang, chalky sheen wash, or unnatural folded limb silhouettes), and re-render that close-up until visually clean (2-3 focused cycles).
 
 ### Stage 5: Lighting, Animation, Framing, and Runtime Gate
 
@@ -83,7 +83,7 @@ Assemble the final scene, motion, cameras, and runtime viewer:
 
 1. **Lighting and value separation**: Use 3:1 (or 2:1 high-key / 4:1-8:1 cinematic) Key-to-Fill lighting with warm key (~45 deg off-axis), cool sky fill, silhouette rim light, and safe specular reflections (avoid disposing active PMREM environments in Three.js). Prefer hue-preserving tone mapping (Khronos PBR Neutral, AgX, or calibrated ACESFilmic; avoid washed-out desaturation).
 2. **Animation craft**: Match contact points mathematically, and layer secondary motion (ear/tail/wing/foliage follow-through, breathing, opening/closing expressions, squash-and-stretch on impacts).
-3. **Framing and visual render gate**: Initial establishing camera must frame the hero and primary action unobstructed (3/4 front hero view). Capture and visually inspect at least one actual rendered frame (checking for black meshes, washed hues, interpenetrating terrain layers, missing/shifted rigid subparts, and FG/MG/BG grayscale separation) before marking complete.
+3. **Framing and multi-shot visual render gate**: Initial establishing camera must frame all hero subjects unobstructed (3/4 front hero view, never hidden behind HUD bars or posts). Visually inspect BOTH the wide establishing shot AND per-object close-up renders (checking for black meshes, washed hues, interpenetrating terrain layers, missing/shifted rigid subparts, jagged pupils, and FG/MG/BG grayscale separation) and iterate on any defect before marking complete.
 
 ## Gotchas
 
