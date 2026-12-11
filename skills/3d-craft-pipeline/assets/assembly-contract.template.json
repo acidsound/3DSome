@@ -1,48 +1,74 @@
 {
-  "contract_version": "1.1",
+  "contract_version": "2.0",
   "project_name": "<asset_or_scene_name>",
-  "stage_lock": "stage_0_geometry",
+  "stage_lock": "stage_0_brief_and_contract",
   "units": "m",
   "up_axis": "+Y",
+  "design_brief": {
+    "concept_summary": "<original subject, silhouette archetype, and mood; never a literal copy of a reference>",
+    "shape_language": "<primary geometric language, e.g. rounded organic + beveled timber>",
+    "silhouette_landmarks": ["<key readable landmark 1>", "<key readable landmark 2>"]
+  },
+  "color_script": {
+    "dominant_hue": "<background / environment base>",
+    "secondary_hue": "<midground / structural support>",
+    "accent_hue": "<hero focal pop>",
+    "value_bands": {
+      "foreground_hero": "high_contrast",
+      "midground_props": "medium_contrast",
+      "background_dressing": "low_contrast_desaturated"
+    }
+  },
   "runtime_budget": {
-    "max_triangles_per_character": 8000,
+    "max_triangles_hero": 8000,
     "max_triangles_scene": 100000,
+    "max_draw_calls": 40,
     "target_fps": 60
   },
-  "global_bounds": {
-    "width_x": 0.0,
-    "height_y": 0.0,
-    "depth_z": 0.0,
-    "ground_y": 0.0
-  },
-  "load_paths": [
+  "assets": [
     {
-      "name": "primary_structure",
-      "chain": ["top_deck", "support_beams", "columns", "ground_footings"],
-      "terminates_at_ground_y": true
-    }
-  ],
-  "parts": [
-    {
-      "id": "part_id",
-      "paradigm": "hard-surface | organic-sdf | subd",
+      "id": "hero_asset_id",
+      "tier": "tier_a_hero | tier_b_midground | tier_c_background",
+      "paradigm": "organic-sdf | subd | hard-surface | procedural-foliage",
       "form_tier": "primary | secondary | tertiary",
       "parent_id": "world | parent_part_id",
       "mate": {
         "type": "embedded_union | carved_cavity | coplanar_flush | collar_bracket | rigid_socket",
-        "datum_ref": "parent_face_or_axis",
+        "datum_ref": "ground_y=0 | parent_face_or_axis",
         "embed_depth_or_gap": 0.0,
         "joinery_detail": "collar | bracket | gusset | smooth_blend | none"
       },
       "bevel_radius": 0.01,
-      "material_class": "painted_wood | coated_metal | stylized_fur | matte_plastic | organic_skin"
+      "rig_spec": {
+        "required": false,
+        "skinning_method": "cor_bonedry | rigid_parent | none",
+        "joints": ["root", "spine", "neck", "head"],
+        "rigid_subparts": ["eye_l", "eye_r"],
+        "secondary_motion": ["ears", "tail"]
+      },
+      "surface_spec": {
+        "material_class": "stylized_fur | painted_wood | coated_metal | matte_plastic | foliage | terrain",
+        "uv_strategy": "lscm_unwrap | triplanar | vertex_color_plus_micro_shader",
+        "micro_surface": "velvet_sheen_and_micro_normal | shell_fur | pbr_maps | none",
+        "albedo_srgb_range": [50, 240],
+        "roughness_range": [0.25, 0.85]
+      }
+    }
+  ],
+  "load_paths": [
+    {
+      "name": "primary_structure",
+      "chain": ["upper_assembly", "beams", "columns", "ground_footings"],
+      "terminates_at_ground": true
     }
   ],
   "oracle_gates": {
-    "require_watertight_manifold": true,
-    "max_unintended_disjoint_islands": 0,
-    "max_ground_gap_m": 0.002,
-    "require_clay_4view_approval": true,
-    "max_vlm_critique_cycles": 3
+    "stage_1_watertight_manifold": true,
+    "stage_1_max_floating_shells": 0,
+    "stage_1_no_double_voxelization": true,
+    "stage_2_clay_4view_approved": false,
+    "stage_3_rig_joints_verified": false,
+    "stage_4_lookdev_closeup_verified": false,
+    "stage_5_rendered_frame_verified": false
   }
 }
