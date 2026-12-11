@@ -8,15 +8,15 @@
 - **Physical bevels**: Never leave mathematical 90-degree edges. Apply `1-3 mm` real-world bevels (`0.005-0.02` normalized scene units, 2+ segments or weighted normals with ~30 deg auto-smooth).
 - **Datum assembly and load paths**: Every structural chain (`deck -> beam -> column -> footing`) must reach `ground_y = 0` with `0` unintended gap (or explicit `1-2 mm` architectural reveal). Bridge material transitions with collars, brackets, gussets, or base shoes.
 
-## 2. Organic Modeling, SDF, and Rigging
+## 2. Organic Modeling, Offline SDF, Decimation, and Rigging
 
+- **Offline SDF -> Low-Poly Runtime Rule**: Never run real-time SDF raymarching for multi-asset rigged WebGL scenes. Author organic forms offline on a `128^3-192^3` SDF grid, extract a watertight iso-surface (Surface Nets / Manifold Dual Contouring), apply volume-preserving Taubin smoothing, and QEM-decimate to `3,000-8,000 tris` (`forma` `decimate(faces=...)`) for 60-120 FPS runtime rendering.
 - **Smooth union continuity**: Prefer Cubic `smin` (`C2`) over Quadratic `smin` (`C1`) to avoid subtle specular crease lines on cartoon heads and limbs:
   `h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h*h*h * k / 6.0;`
-- **Eikonal preservation**: Keep `||grad f|| == 1`. Avoid naive non-uniform scaling or sharp concave symmetry seams (`abs(p.x)` without blend margin).
-- **Meshing**: Use Manifold Dual Contouring (MDC) or watertight polyhedral boolean ops over vanilla Dual Contouring to prevent non-manifold pinches on thin ears and eyelids.
-- **Ear-to-head join**: Embed the ear root `1.5k` to `2k` inside the cranium before blending. Carve the inner ear via smooth subtraction (`k_carve < outer wall thickness`) or SubD inward extrude. Never float a second inner-ear mesh inside the outer ear.
+- **Smooth subtraction**: Carve mouth cavities, orbital sockets, and inner ears with `-smin(-a, b, k)` so rims stay smooth and uniform without overlapping inner shells or z-fighting.
+- **Ear-to-head join**: Embed the ear root `1.5k` to `2k` inside the cranium before Cubic `smin` blending. Carve the inner ear cavity leaving a uniform outer rim thickness.
 - **Eye-in-socket join**: Carve the orbital cavity with clearance `epsilon`, blend thickened eyelid arcs around the socket rim, and keep the eyeball as a separate rigid sphere parented to an eye-aim bone.
-- **Limbs and skinning**: Model limbs from capsules (not stretched spheres) with 3 concentric edge loops at bending joints. Use Optimized Centers of Rotation (CoR) skinning with Bounded Biharmonic Weights (BBW) to prevent candy-wrapper collapse and joint bulging.
+- **Limbs and skinning**: Model limbs from tapered capsules with subtle toe grooves grounded flush at `0.0`. Use Optimized Centers of Rotation (CoR) skinning with Bounded Biharmonic Weights (BBW) on the decimated mesh.
 
 ## 3. Stylized PBR and Pixar Lighting
 

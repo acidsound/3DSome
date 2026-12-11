@@ -1,9 +1,14 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "project_name": "<asset_or_scene_name>",
   "stage_lock": "stage_0_geometry",
   "units": "m",
   "up_axis": "+Y",
+  "runtime_budget": {
+    "max_triangles_per_character": 8000,
+    "max_triangles_scene": 100000,
+    "target_fps": 60
+  },
   "global_bounds": {
     "width_x": 0.0,
     "height_y": 0.0,

@@ -1,0 +1,14 @@
+# Stage 2 Cycle 2: Offline SDF -> Watertight Remesh -> QEM Decimated Low-Poly Clay: dog_v5
+# Runtime target: <= 6,000 tris total (60-120 FPS WebGL), 100% watertight manifold.
+
+dog_sculpt = (
+    load("dog_v5_sdf_hi.obj")
+    | remesh(voxel_size=0.0055)
+    | decimate(faces=5000)
+    | smooth(60, weighted=true)
+    | color(0.79, 0.79, 0.81)
+)
+
+# Separate rigid glossy eyeballs seated cleanly inside carved SDF orbital sockets (-Y facing)
+dog_eye_l = sphere(0.023) | decimate(faces=320) | move(-0.056, -0.200, 0.365) | smooth(50) | color(0.20, 0.21, 0.23)
+dog_eye_r = sphere(0.023) | decimate(faces=320) | move(0.056, -0.200, 0.365) | smooth(50) | color(0.20, 0.21, 0.23)
