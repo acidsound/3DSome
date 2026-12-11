@@ -1,0 +1,205 @@
+{
+  "contract_version": "2.1",
+  "project_name": "playground_dachshund_and_owl_v6",
+  "stage_lock": "stage_5_verified",
+  "units": "m",
+  "up_axis": "+Y",
+  "design_brief": {
+    "concept_summary": "Dual-species v2.1 pipeline validation in the golden-afternoon park playground: an articulated baby dachshund (quadruped with opening jaw & tongue) contrasted with a perched/gliding baby owl (biped with opening hooked beak & separated flapping wings).",
+    "shape_language": "Elongated sausage puppy with velvety floppy ears and parted muzzle vs. plump round owlet with facial disc, ear tufts, parted hooked beak, and lifted feather wings.",
+    "silhouette_landmarks": [
+      "Dachshund: long low torso, drooping ears, slightly parted muzzle with tongue, upturned tail",
+      "Owl: round head with ear tufts, parted hooked beak, wings held clear of ribcage for folding/flapping, fanned tail"
+    ]
+  },
+  "color_script": {
+    "dominant_hue": "Desaturated afternoon park sage grass (#7E9A68) and warm sky (#CFE4F5 to #F4E9D6)",
+    "secondary_hue": "Cedar timber (#B88454), cream play sand (#DFC89E), slate-blue roof (#3B5C74)",
+    "accent_hue": "Chestnut-and-tan baby dachshund (#683016 / #D29860), warm tawny-cream baby owl (#8C6B4E / #E8D9C0 / amber eyes #E59B22), coral chute (#C64424)",
+    "value_bands": {
+      "foreground_hero": "high_contrast",
+      "midground_props": "medium_contrast",
+      "background_dressing": "low_contrast_desaturated"
+    }
+  },
+  "runtime_budget": {
+    "max_triangles_hero": 8000,
+    "max_triangles_scene": 130000,
+    "max_draw_calls": 50,
+    "target_fps": 60
+  },
+  "assets": [
+    {
+      "id": "dachshund_v8",
+      "tier": "tier_a_hero",
+      "paradigm": "organic-sdf",
+      "form_tier": "primary",
+      "parent_id": "world",
+      "articulation_spec": {
+        "expressive_tier": "articulated_jaw_or_beak_and_eyes",
+        "continuous_joints": [
+          "pelvis",
+          "spine_1",
+          "spine_2",
+          "chest",
+          "neck",
+          "head",
+          "ear_l",
+          "ear_r",
+          "tail_1",
+          "tail_2",
+          "legs_4x2"
+        ],
+        "separating_interfaces": [
+          {
+            "name": "jaw_mouth",
+            "bind_pose_clearance_m": 0.008,
+            "interior_geometry": "carved_oral_cavity_and_separate_tongue",
+            "driving_bone": "jaw"
+          }
+        ]
+      },
+      "rig_spec": {
+        "required": true,
+        "skinning_method": "cor_bonedry",
+        "joints": [
+          "root",
+          "pelvis",
+          "spine_1",
+          "spine_2",
+          "chest",
+          "neck",
+          "head",
+          "jaw",
+          "tongue",
+          "ear_l",
+          "ear_r",
+          "tail_1",
+          "tail_2",
+          "leg_fl_upper",
+          "leg_fl_lower",
+          "leg_fr_upper",
+          "leg_fr_lower",
+          "leg_bl_upper",
+          "leg_bl_lower",
+          "leg_br_upper",
+          "leg_br_lower"
+        ],
+        "rigid_subparts": [
+          "dachshund_eye_l",
+          "dachshund_eye_r"
+        ],
+        "secondary_motion": [
+          "ear_l",
+          "ear_r",
+          "tail_1",
+          "tail_2",
+          "tongue"
+        ]
+      },
+      "surface_spec": {
+        "material_class": "stylized_fur",
+        "uv_strategy": "vertex_color_plus_micro_shader",
+        "micro_surface": "velvet_sheen_and_micro_normal_plus_shell_fur",
+        "albedo_srgb_range": [
+          55,
+          225
+        ],
+        "roughness_range": [
+          0.55,
+          0.78
+        ]
+      }
+    },
+    {
+      "id": "owl_v1",
+      "tier": "tier_a_hero",
+      "paradigm": "organic-sdf",
+      "form_tier": "primary",
+      "parent_id": "world",
+      "articulation_spec": {
+        "expressive_tier": "articulated_jaw_or_beak_and_eyes",
+        "continuous_joints": [
+          "pelvis",
+          "torso",
+          "neck",
+          "head",
+          "tuft_l",
+          "tuft_r",
+          "tail",
+          "leg_l",
+          "leg_r"
+        ],
+        "separating_interfaces": [
+          {
+            "name": "hooked_beak",
+            "bind_pose_clearance_m": 0.007,
+            "interior_geometry": "carved_beak_oral_cavity",
+            "driving_bone": "beak_lower"
+          },
+          {
+            "name": "articulated_wings",
+            "bind_pose_clearance_m": 0.032,
+            "interior_geometry": "sculpted_inner_wing_underside_and_clean_ribcage_flank",
+            "driving_bone": "wing_l_upper / wing_r_upper"
+          }
+        ]
+      },
+      "rig_spec": {
+        "required": true,
+        "skinning_method": "cor_bonedry",
+        "joints": [
+          "root",
+          "pelvis",
+          "torso",
+          "neck",
+          "head",
+          "beak_lower",
+          "tuft_l",
+          "tuft_r",
+          "wing_l_upper",
+          "wing_l_lower",
+          "wing_r_upper",
+          "wing_r_lower",
+          "tail",
+          "leg_l",
+          "leg_r"
+        ],
+        "rigid_subparts": [
+          "owl_eye_l",
+          "owl_eye_r"
+        ],
+        "secondary_motion": [
+          "tuft_l",
+          "tuft_r",
+          "tail",
+          "wing_l_lower",
+          "wing_r_lower"
+        ]
+      },
+      "surface_spec": {
+        "material_class": "feathers",
+        "uv_strategy": "vertex_color_plus_micro_shader",
+        "micro_surface": "velvet_sheen_and_micro_normal",
+        "albedo_srgb_range": [
+          55,
+          235
+        ],
+        "roughness_range": [
+          0.58,
+          0.82
+        ]
+      }
+    }
+  ],
+  "oracle_gates": {
+    "stage_1_watertight_manifold": true,
+    "stage_1_max_floating_shells": 0,
+    "stage_1_no_double_voxelization": true,
+    "stage_1_articulation_clearances_verified": true,
+    "stage_2_clay_4view_approved": true,
+    "stage_3_rig_joints_verified": true,
+    "stage_4_lookdev_closeup_verified": true,
+    "stage_5_rendered_frame_verified": true
+  }
+}
